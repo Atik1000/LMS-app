@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Students{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block content %}
+<form class="mb-3" method="get"><input type="search" name="q" class="form-control form-control-sm" placeholder="Search by name or email…" value="{{ request.GET.q }}" style="width:280px"></form>
+<div class="card p-0"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead class="table-light"><tr><th class="ps-3">Student</th><th>Email</th><th>Enrolled</th><th>Verified</th><th>Joined</th></tr></thead>
+  <tbody>
+  {% for s in students %}
+    <tr>
+      <td class="ps-3"><span class="avatar-circle me-2" style="width:32px;height:32px;font-size:.8rem">{{ s.display_name|slice:':1'|upper }}</span>{{ s.display_name }}</td>
+      <td class="small">{{ s.email }}</td><td>{{ s.enrolled }}</td>
+      <td>{% if s.is_email_verified %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-warning text-dark">No</span>{% endif %}</td>
+      <td class="small text-muted">{{ s.date_joined|date:"M d, Y" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No students yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

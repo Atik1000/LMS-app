@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4">
+      <!-- Player -->
+      <div class="col-lg-8">
+        <a href="{% url 'courses:detail' course.slug %}" class="small text-muted"><i class="bi bi-arrow-left"></i> Back to course</a>
+        <h4 class="fw-bold mt-2 mb-3">{{ lesson.title }}</h4>
+
+        {% if lesson.lesson_type == 'video' and lesson.youtube_id %}
+          <div class="video-wrap mb-3">
+            <iframe src="{{ lesson.embed_url }}?rel=0&modestbranding=1" title="{{ lesson.title }}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>
+        {% elif lesson.attachment %}
+          <div class="card p-5 text-center mb-3">
+            <i class="bi bi-file-earmark-arrow-down fs-1 text-brand"></i>
+            <p class="mt-2">This lesson includes a downloadable resource.</p>
+            <a href="{{ lesson.attachment.url }}" class="btn btn-brand" download>Download {{ lesson.get_lesson_type_display }}</a>
+          </div>
+        {% else %}
+          <div class="card p-5 text-center mb-3 text-muted"><i class="bi bi-info-circle fs-1"></i><p class="mt-2">No media for this lesson yet.</p></div>
+        {% endif %}
+
+        {% if lesson.description %}
+        <div class="card p-4 mb-3">
+          <h6 class="fw-bold">About this lesson</h6>
+          <div class="text-muted" style="white-space:pre-line">{{ lesson.description }}</div>
+        </div>
+        {% endif %}
+
+        {% if enrollment %}
+        <div class="d-flex align-items-center gap-3">
+          <button id="completeBtn" class="btn {% if lesson.id in completed_ids %}btn-success{% else %}btn-outline-brand{% endif %}"
+                  data-url="{% url 'courses:toggle_complete' course.slug lesson.id %}">
+            <i class="bi bi-check2-circle me-1"></i>
+            <span id="completeLabel">{% if lesson.id in completed_ids %}Completed{% else %}Mark as Complete{% endif %}</span>
+          </button>
+          <span class="small text-muted">Course progress: <strong id="progressText">{{ enrollment.progress_percent }}%</strong></span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Curriculum sidebar -->
+      <div class="col-lg-4">
+        <div class="card p-3">
+          <h6 class="fw-bold mb-2">Course Content</h6>
+          {% if enrollment %}
+          <div class="progress progress-thin mb-3"><div class="progress-bar" id="progressBar" style="width: {{ enrollment.progress_percent }}%"></div></div>
+          {% endif %}
+          <div class="curriculum-list" style="max-height:70vh;overflow-y:auto">
+            {% for section in sections %}
+            <div class="fw-semibold small text-uppercase text-muted mt-2 mb-1">{{ section.title }}</div>
+            {% for l in section.lessons.all %}
+              {% if l.privacy != 'hidden' %}
+              {% if l.is_preview or l.privacy == 'preview' or is_enrolled %}
+              <a class="lesson-item {% if l.id == lesson.id %}active{% endif %}" href="{% url 'courses:watch' course.slug l.id %}">
+                <i class="bi {% if l.id in completed_ids %}bi-check-circle-fill text-success{% else %}bi-play-circle text-brand{% endif %}"></i>
+                <span class="flex-grow-1 small">{{ l.title }}</span>
+                {% if l.duration %}<span class="small text-muted">{{ l.duration }}</span>{% endif %}
+              </a>
+              {% else %}
+              <div class="lesson-item lesson-locked">
+                <i class="bi bi-lock"></i><span class="flex-grow-1 small">{{ l.title }}</span>
+              </div>
+              {% endif %}
+              {% endif %}
+            {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+const btn = document.getElementById('completeBtn');
+if (btn) {
+  btn.addEventListener('click', async () => {
+    const res = await fetch(btn.dataset.url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest'},
+    });
+    const data = await res.json();
+    const label = document.getElementById('completeLabel');
+    const isDone = data.completed;
+    btn.classList.toggle('btn-success', isDone);
+    btn.classList.toggle('btn-outline-brand', !isDone);
+    label.textContent = isDone ? 'Completed' : 'Mark as Complete';
+    document.getElementById('progressText').textContent = data.progress_percent + '%';
+    document.getElementById('progressBar').style.width = data.progress_percent + '%';
+    if (data.course_completed) {
+      setTimeout(() => alert('🎉 Congratulations! You completed the course. Your certificate is ready.'), 200);
+    }
+  });
+}
+</script>
+{% endblock %}

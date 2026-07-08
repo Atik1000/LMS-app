@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<section class="py-5"><div class="container">
+  <h2 class="fw-bold mb-4">My Orders</h2>
+  <div class="card p-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th class="ps-3">Order #</th><th>Course</th><th>Total</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for order in orders %}
+          <tr>
+            <td class="ps-3 small">{{ order.order_number }}</td>
+            <td>{{ order.course.title|truncatechars:34 }}</td>
+            <td>৳{{ order.total|floatformat:0|intcomma }}</td>
+            <td class="text-capitalize small">{{ order.payment_method }}</td>
+            <td>
+              {% if order.status == 'paid' %}<span class="badge bg-success">Paid</span>
+              {% elif order.status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+              {% elif order.status == 'failed' %}<span class="badge bg-danger">Failed</span>
+              {% else %}<span class="badge bg-secondary text-capitalize">{{ order.status }}</span>{% endif %}
+            </td>
+            <td class="small text-muted">{{ order.created_at|date:"M d, Y" }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No orders yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/pagination.html" %}
+</div></section>
+{% endblock %}

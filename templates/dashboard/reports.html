@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div class="d-flex gap-3">
+    <div class="stat-card p-3"><div class="stat-label">Total Revenue</div><div class="stat-value">৳{{ total_revenue|floatformat:0|intcomma }}</div></div>
+    <div class="stat-card p-3"><div class="stat-label">Total Students</div><div class="stat-value">{{ student_growth|intcomma }}</div></div>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'dashboard:export_csv' %}" class="btn btn-outline-brand btn-sm"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+    <a href="{% url 'dashboard:export_excel' %}" class="btn btn-outline-brand btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+    <a href="{% url 'dashboard:export_pdf' %}" class="btn btn-outline-brand btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">Best Selling Courses</h6>
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>Course</th><th class="text-end">Sales</th><th class="text-end">Revenue</th></tr></thead>
+        <tbody>
+        {% for row in best_selling %}
+          <tr><td class="small">{{ row.course__title|truncatechars:30 }}</td><td class="text-end">{{ row.sales }}</td>
+            <td class="text-end fw-semibold">৳{{ row.revenue|floatformat:0|intcomma }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="text-center text-muted py-3">No sales data yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">Course Completion Rates</h6>
+      {% for c in completion %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small"><span>{{ c.course|truncatechars:34 }}</span><span>{{ c.rate }}% ({{ c.completed }}/{{ c.total }})</span></div>
+        <div class="progress progress-thin mt-1"><div class="progress-bar" style="width:{{ c.rate }}%"></div></div>
+      </div>
+      {% empty %}<p class="text-muted small">No completion data yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

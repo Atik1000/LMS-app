@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="py-5"><div class="container">
+  <h3 class="fw-bold mb-3">Search results for "{{ query }}"</h3>
+  <p class="text-muted">{{ results.count }} result{{ results.count|pluralize }} found</p>
+  <div class="row g-4">
+    {% for course in results %}<div class="col-md-6 col-lg-3">{% include "partials/course_card.html" %}</div>
+    {% empty %}<div class="col-12"><div class="empty-state"><i class="bi bi-search"></i><p class="mt-2">No courses found. Try a different keyword.</p></div></div>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

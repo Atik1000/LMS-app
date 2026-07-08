@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ site.site_name }} — Learn Online{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="badge badge-soft mb-3">🎓 {{ total_courses }} courses and counting</span>
+        <h1 class="display-5 mb-3">Learn new skills with <span class="text-brand">expert-led</span> video courses</h1>
+        <p class="lead text-muted mb-4">Buy a course once, watch anytime. High-quality lessons streamed securely from YouTube — no downloads, no hassle.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'courses:list' %}" class="btn btn-brand btn-lg px-4">Browse Courses</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-outline-brand btn-lg px-4">Join Free</a>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=80" class="img-fluid rounded-4 shadow-lg" alt="Learning" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="py-5">
+  <div class="container">
+    <h3 class="fw-bold mb-4">Browse by Category</h3>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-6 col-md-3">
+        <a href="{% url 'courses:list' %}?category={{ cat.slug }}" class="card card-hover text-center p-4 h-100 text-dark">
+          <div class="fs-2 text-brand mb-2"><i class="bi {{ cat.icon|default:'bi-collection' }}"></i></div>
+          <div class="fw-semibold">{{ cat.name }}</div>
+          <div class="small text-muted">{{ cat.course_count }} courses</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured_courses %}
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="fw-bold mb-0">Featured Courses</h3>
+      <a href="{% url 'courses:list' %}" class="btn btn-sm btn-outline-brand">View all</a>
+    </div>
+    <div class="row g-4">
+      {% for course in featured_courses %}
+      <div class="col-md-6 col-lg-4">{% include "partials/course_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-5">
+  <div class="container">
+    <h3 class="fw-bold mb-4">Latest Courses</h3>
+    <div class="row g-4">
+      {% for course in latest_courses %}
+      <div class="col-md-6 col-lg-3">{% include "partials/course_card.html" %}</div>
+      {% empty %}
+      <div class="col-12"><div class="empty-state"><i class="bi bi-inbox"></i><p class="mt-2">No courses published yet.</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-brand-light">
+  <div class="container text-center">
+    <h3 class="fw-bold">Ready to start learning?</h3>
+    <p class="text-muted">Join thousands of students building real skills.</p>
+    <a href="{% url 'accounts:register' %}" class="btn btn-brand btn-lg px-4">Create Free Account</a>
+  </div>
+</section>
+{% endblock %}

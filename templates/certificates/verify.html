@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate — {{ certificate.certificate_id }}{% endblock %}
+{% block content %}
+<section class="py-5"><div class="container"><div class="row justify-content-center"><div class="col-lg-7">
+  <div class="card p-5 text-center">
+    <i class="bi bi-patch-check-fill text-success" style="font-size:3rem"></i>
+    <h3 class="fw-bold mt-3">Certificate Verified</h3>
+    <p class="text-muted">This is an authentic certificate issued by {{ site.site_name }}.</p>
+    <table class="table table-borderless text-start w-auto mx-auto mt-3">
+      <tr><th class="text-muted">Certificate ID</th><td class="fw-semibold">{{ certificate.certificate_id }}</td></tr>
+      <tr><th class="text-muted">Student</th><td class="fw-semibold">{{ certificate.student.display_name }}</td></tr>
+      <tr><th class="text-muted">Course</th><td class="fw-semibold">{{ certificate.course.title }}</td></tr>
+      <tr><th class="text-muted">Instructor</th><td class="fw-semibold">{{ certificate.course.instructor.display_name }}</td></tr>
+      <tr><th class="text-muted">Issued On</th><td class="fw-semibold">{{ certificate.issued_on|date:"F d, Y" }}</td></tr>
+    </table>
+    <div><a href="{% url 'certificates:download' certificate.certificate_id %}" class="btn btn-brand"><i class="bi bi-download me-1"></i>Download PDF</a></div>
+  </div>
+</div></div></div></section>
+{% endblock %}

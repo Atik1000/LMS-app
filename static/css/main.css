@@ -1,0 +1,137 @@
+/* ==========================================================================
+   EduLMS — design system
+   Clean, modern, minimal. Bootstrap 5 + custom tokens.
+   ========================================================================== */
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --brand-light: #eef2ff;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f7f8fb;
+  --card: #ffffff;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, .10);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+}
+
+a { text-decoration: none; }
+
+/* Buttons & brand ---------------------------------------------------------*/
+.btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.btn-outline-brand { border-color: var(--brand); color: var(--brand); }
+.btn-outline-brand:hover { background: var(--brand); color: #fff; }
+.text-brand { color: var(--brand) !important; }
+.bg-brand { background: var(--brand) !important; }
+.bg-brand-light { background: var(--brand-light) !important; }
+
+/* Cards -------------------------------------------------------------------*/
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-hover { transition: transform .15s ease, box-shadow .15s ease; }
+.card-hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+/* Course card -------------------------------------------------------------*/
+.course-card .card-img-top { height: 170px; object-fit: cover; }
+.course-thumb-placeholder {
+  height: 170px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--brand), #7c3aed); color: #fff; font-size: 2.4rem;
+}
+.course-card .price { font-weight: 700; color: var(--ink); }
+.course-card .old-price { text-decoration: line-through; color: var(--muted); font-size: .85em; }
+
+.badge-soft { background: var(--brand-light); color: var(--brand); font-weight: 600; }
+
+/* Navbar ------------------------------------------------------------------*/
+.navbar-brand { font-weight: 800; letter-spacing: -.02em; color: var(--brand) !important; }
+.navbar { background: #fff; border-bottom: 1px solid var(--line); }
+
+/* Hero --------------------------------------------------------------------*/
+.hero {
+  background: radial-gradient(1200px 400px at 20% -10%, #e0e7ff 0, transparent 60%),
+              radial-gradient(1000px 400px at 90% 0%, #ede9fe 0, transparent 55%);
+  padding: 4.5rem 0;
+}
+.hero h1 { font-weight: 800; letter-spacing: -.03em; }
+
+/* Stat cards --------------------------------------------------------------*/
+.stat-card { border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+.stat-card .stat-icon {
+  width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center;
+  justify-content: center; font-size: 1.4rem;
+}
+.stat-card .stat-value { font-size: 1.75rem; font-weight: 800; line-height: 1; }
+.stat-card .stat-label { color: var(--muted); font-size: .85rem; }
+
+/* ==========================================================================
+   Admin dashboard layout
+   ========================================================================== */
+.dash-wrap { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 250px; background: #0f172a; color: #cbd5e1; position: fixed; top: 0; bottom: 0;
+  left: 0; overflow-y: auto; z-index: 1030; transition: transform .2s ease;
+}
+.sidebar .brand { padding: 1.15rem 1.25rem; font-weight: 800; color: #fff; font-size: 1.15rem;
+  border-bottom: 1px solid rgba(255,255,255,.08); }
+.sidebar .nav-section { padding: .75rem 1.25rem .35rem; font-size: .68rem; text-transform: uppercase;
+  letter-spacing: .08em; color: #64748b; }
+.sidebar .nav-link {
+  color: #cbd5e1; padding: .6rem 1.25rem; display: flex; align-items: center; gap: .7rem;
+  border-radius: 0; font-size: .92rem;
+}
+.sidebar .nav-link i { width: 18px; text-align: center; }
+.sidebar .nav-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.sidebar .nav-link.active { background: var(--brand); color: #fff; }
+
+.dash-main { margin-left: 250px; flex: 1; min-width: 0; }
+.dash-topbar {
+  background: #fff; border-bottom: 1px solid var(--line); padding: .75rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1020;
+}
+.dash-content { padding: 1.5rem; }
+
+@media (max-width: 991.98px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.show { transform: translateX(0); }
+  .dash-main { margin-left: 0; }
+}
+
+/* Watch page --------------------------------------------------------------*/
+.video-wrap { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: var(--radius); overflow: hidden; }
+.video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.curriculum-list .lesson-item {
+  display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem; border-radius: var(--radius-sm);
+  color: var(--ink); border: 1px solid transparent;
+}
+.curriculum-list .lesson-item:hover { background: var(--brand-light); }
+.curriculum-list .lesson-item.active { background: var(--brand-light); border-color: var(--brand); }
+.lesson-locked { color: var(--muted); }
+
+/* Progress ----------------------------------------------------------------*/
+.progress-thin { height: 7px; border-radius: 99px; }
+.progress-thin .progress-bar { background: var(--brand); }
+
+/* Misc --------------------------------------------------------------------*/
+.avatar-circle {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--brand-light); color: var(--brand);
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
+}
+.footer { background: #0f172a; color: #94a3b8; }
+.footer a { color: #cbd5e1; }
+.footer a:hover { color: #fff; }
+.rating-stars { color: #f59e0b; }
+.empty-state { padding: 3rem 1rem; text-align: center; color: var(--muted); }
+.empty-state i { font-size: 2.5rem; opacity: .35; }

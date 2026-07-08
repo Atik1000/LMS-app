@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ course.seo_title|default:course.title }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ course.seo_description|default:course.subtitle }}{% endblock %}
+{% block content %}
+
+<!-- Course header -->
+<section class="py-5 text-white" style="background:#0f172a">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        {% if course.category %}<span class="badge badge-soft mb-2">{{ course.category.name }}</span>{% endif %}
+        <h1 class="fw-bold">{{ course.title }}</h1>
+        <p class="lead text-white-50">{{ course.subtitle }}</p>
+        <div class="d-flex flex-wrap gap-3 small">
+          <span class="rating-stars"><i class="bi bi-star-fill"></i> {{ course.average_rating|floatformat:1 }}
+            <span class="text-white-50">({{ course.reviews.count }} reviews)</span></span>
+          <span><i class="bi bi-people"></i> {{ course.student_total }} students</span>
+          <span><i class="bi bi-bar-chart"></i> {{ course.get_level_display }}</span>
+          <span><i class="bi bi-translate"></i> {{ course.language }}</span>
+          {% if course.duration %}<span><i class="bi bi-clock"></i> {{ course.duration }}</span>{% endif %}
+        </div>
+        <p class="mt-3 mb-0 small">Created by <strong>{{ course.instructor.display_name }}</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Main content -->
+      <div class="col-lg-8">
+        <!-- What you'll learn -->
+        {% if course.outcome_list %}
+        <div class="card p-4 mb-4">
+          <h4 class="fw-bold mb-3">What you'll learn</h4>
+          <div class="row">
+            {% for item in course.outcome_list %}
+            <div class="col-md-6 mb-2"><i class="bi bi-check2 text-brand me-2"></i>{{ item }}</div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Description -->
+        <div class="card p-4 mb-4">
+          <h4 class="fw-bold mb-3">Description</h4>
+          <div class="text-muted" style="white-space:pre-line">{{ course.description }}</div>
+        </div>
+
+        <!-- Requirements -->
+        {% if course.requirement_list %}
+        <div class="card p-4 mb-4">
+          <h4 class="fw-bold mb-3">Requirements</h4>
+          <ul class="text-muted mb-0">{% for r in course.requirement_list %}<li>{{ r }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+
+        <!-- Curriculum -->
+        <div class="card p-4 mb-4">
+          <h4 class="fw-bold mb-3">Curriculum</h4>
+          <p class="text-muted small">{{ sections.count }} sections • {{ course.total_lessons }} lessons</p>
+          <div class="accordion" id="curriculum">
+            {% for section in sections %}
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#sec{{ section.id }}">
+                  <span class="fw-semibold">{{ section.title }}</span>
+                  <span class="ms-auto me-3 small text-muted">{{ section.lesson_count }} lessons</span>
+                </button>
+              </h2>
+              <div id="sec{{ section.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#curriculum">
+                <div class="accordion-body p-0">
+                  {% for lesson in section.lessons.all %}
+                  {% if lesson.privacy != 'hidden' %}
+                  <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                    <span>
+                      <i class="bi {% if lesson.lesson_type == 'video' %}bi-play-circle{% elif lesson.lesson_type == 'pdf' %}bi-file-pdf{% elif lesson.lesson_type == 'quiz' %}bi-patch-question{% else %}bi-file-earmark{% endif %} me-2 text-brand"></i>
+                      {{ lesson.title }}
+                    </span>
+                    <span class="small">
+                      {% if lesson.is_preview or lesson.privacy == 'preview' %}
+                        <a href="{% url 'courses:watch' course.slug lesson.id %}" class="badge bg-success text-decoration-none">Preview</a>
+                      {% elif is_enrolled %}
+                        <a href="{% url 'courses:watch' course.slug lesson.id %}" class="text-brand">Watch</a>
+                      {% else %}
+                        <i class="bi bi-lock text-muted"></i>
+                      {% endif %}
+                      {% if lesson.duration %}<span class="text-muted ms-2">{{ lesson.duration }}</span>{% endif %}
+                    </span>
+                  </div>
+                  {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">Curriculum coming soon.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="card p-4">
+          <h4 class="fw-bold mb-3">Student Reviews</h4>
+          {% if is_enrolled %}
+          <form method="post" action="{% url 'courses:submit_review' course.slug %}" class="border rounded-3 p-3 mb-4 bg-light">
+            {% csrf_token %}
+            <label class="form-label small fw-semibold">Your rating</label>
+            <select name="rating" class="form-select form-select-sm w-auto mb-2">
+              {% for i in "54321" %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}
+            </select>
+            <textarea name="comment" class="form-control mb-2" rows="2" placeholder="Share your experience…">{{ user_review.comment }}</textarea>
+            <button class="btn btn-sm btn-brand">Submit Review</button>
+          </form>
+          {% endif %}
+          {% for review in reviews %}
+          <div class="d-flex gap-3 mb-3">
+            <div class="avatar-circle">{{ review.student.display_name|slice:":1"|upper }}</div>
+            <div>
+              <div class="fw-semibold">{{ review.student.display_name }}
+                <span class="rating-stars ms-2 small">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= review.rating %}-fill{% endif %}"></i>{% endfor %}</span>
+              </div>
+              <div class="small text-muted">{{ review.created_at|date:"M d, Y" }}</div>
+              <p class="mb-0">{{ review.comment }}</p>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-muted">No reviews yet. Be the first!</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Sidebar buy box -->
+      <div class="col-lg-4">
+        <div class="card p-3 sticky-top" style="top:90px">
+          {% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" class="rounded-3 mb-3" alt="{{ course.title }}">{% endif %}
+          <div class="d-flex align-items-baseline gap-2 mb-3">
+            {% if course.is_free %}
+              <span class="h3 fw-bold text-success mb-0">Free</span>
+            {% else %}
+              <span class="h3 fw-bold mb-0">৳{{ course.current_price|floatformat:0|intcomma }}</span>
+              {% if course.has_discount %}
+                <span class="old-price">৳{{ course.price|floatformat:0|intcomma }}</span>
+                <span class="badge bg-danger">-{{ course.discount_percent }}%</span>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          {% if is_enrolled %}
+            <a href="{% url 'students:my_courses' %}" class="btn btn-success w-100 mb-2"><i class="bi bi-check-circle me-1"></i>You're enrolled — Go to course</a>
+          {% else %}
+            {% if user.is_authenticated %}
+              <a href="{% url 'orders:checkout' course.slug %}" class="btn btn-brand w-100 mb-2">
+                {% if course.is_free %}Enroll for Free{% else %}Buy Now{% endif %}</a>
+            {% else %}
+              <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' course.slug %}" class="btn btn-brand w-100 mb-2">Buy Now</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'students:toggle_wishlist' course.slug %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-brand w-100 mb-2">
+                <i class="bi bi-heart{% if in_wishlist %}-fill{% endif %}"></i>
+                {% if in_wishlist %}In Wishlist{% else %}Add to Wishlist{% endif %}</button>
+            </form>
+            {% endif %}
+          {% endif %}
+
+          <ul class="list-unstyled small mt-3 mb-0">
+            <li class="d-flex justify-content-between py-1"><span><i class="bi bi-collection-play me-2 text-brand"></i>Lessons</span><span>{{ course.total_lessons }}</span></li>
+            <li class="d-flex justify-content-between py-1"><span><i class="bi bi-bar-chart me-2 text-brand"></i>Level</span><span>{{ course.get_level_display }}</span></li>
+            <li class="d-flex justify-content-between py-1"><span><i class="bi bi-translate me-2 text-brand"></i>Language</span><span>{{ course.language }}</span></li>
+            {% if course.duration %}<li class="d-flex justify-content-between py-1"><span><i class="bi bi-clock me-2 text-brand"></i>Duration</span><span>{{ course.duration }}</span></li>{% endif %}
+            <li class="d-flex justify-content-between py-1"><span><i class="bi bi-award me-2 text-brand"></i>Certificate</span><span>Yes</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

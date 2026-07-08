@@ -1,0 +1,10 @@
+{% extends "dashboard/base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Settings{% endblock %}
+{% block heading %}Site Settings{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}
+    <button class="btn btn-brand mt-2"><i class="bi bi-save me-1"></i>Save Settings</button></form>
+</div>
+{% endblock %}

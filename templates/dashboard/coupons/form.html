@@ -1,0 +1,10 @@
+{% extends "dashboard/base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Coupon{% endblock %}
+{% block heading %}{% if object %}Edit{% else %}New{% endif %} Coupon{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card p-4">
+  <form method="post">{% csrf_token %}{{ form|crispy }}
+    <button class="btn btn-brand">Save</button> <a href="{% url 'dashboard:coupons' %}" class="btn btn-outline-secondary">Cancel</a></form>
+</div></div></div>
+{% endblock %}

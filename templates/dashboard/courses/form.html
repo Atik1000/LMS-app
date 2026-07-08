@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Course{% endblock %}
+{% block heading %}{% if object %}Edit Course{% else %}New Course{% endif %}{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}
+    <div class="d-flex gap-2 mt-2"><button class="btn btn-brand">Save Course</button>
+      <a href="{% url 'dashboard:courses' %}" class="btn btn-outline-secondary">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

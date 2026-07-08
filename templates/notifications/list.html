@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<section class="py-5"><div class="container"><div class="row justify-content-center"><div class="col-lg-8">
+  <div class="d-flex justify-content-between mb-4"><h2 class="fw-bold mb-0">Notifications</h2>
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-brand">Mark all read</button></form></div>
+  <div class="card">
+    <div class="list-group list-group-flush">
+      {% for n in notifications %}
+      <div class="list-group-item d-flex gap-3 {% if not n.is_read %}bg-brand-light{% endif %}">
+        <div class="stat-icon bg-white text-brand" style="width:40px;height:40px"><i class="bi bi-bell"></i></div>
+        <div class="flex-grow-1">
+          <div class="fw-semibold">{{ n.title }}</div>
+          <div class="small text-muted">{{ n.message }}</div>
+          <div class="small text-muted">{{ n.created_at|timesince }} ago</div>
+        </div>
+        {% if not n.is_read %}
+        <form method="post" action="{% url 'notifications:mark_read' n.id %}">{% csrf_token %}<button class="btn btn-sm btn-light" title="Mark read"><i class="bi bi-check2"></i></button></form>
+        {% endif %}
+      </div>
+      {% empty %}<div class="empty-state"><i class="bi bi-bell-slash"></i><p class="mt-2">No notifications.</p></div>{% endfor %}
+    </div>
+  </div>
+  {% include "partials/pagination.html" %}
+</div></div></div></section>
+{% endblock %}

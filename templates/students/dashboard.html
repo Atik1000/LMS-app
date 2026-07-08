@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="fw-bold mb-1">Hi, {{ user.display_name }} 👋</h2>
+    <p class="text-muted">Here's your learning at a glance.</p>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon bg-brand-light text-brand"><i class="bi bi-collection-play"></i></div>
+        <div><div class="stat-value">{{ stats.enrolled }}</div><div class="stat-label">Enrolled</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#dcfce7;color:#16a34a"><i class="bi bi-check2-circle"></i></div>
+        <div><div class="stat-value">{{ stats.completed }}</div><div class="stat-label">Completed</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#fef3c7;color:#d97706"><i class="bi bi-award"></i></div>
+        <div><div class="stat-value">{{ stats.certificates }}</div><div class="stat-label">Certificates</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-heart"></i></div>
+        <div><div class="stat-value">{{ stats.wishlist }}</div><div class="stat-label">Wishlist</div></div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Continue learning -->
+      <div class="col-lg-8">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between mb-3"><h5 class="fw-bold mb-0">Continue Learning</h5>
+            <a href="{% url 'students:my_courses' %}" class="small">View all</a></div>
+          {% for e in in_progress %}
+          <div class="d-flex align-items-center gap-3 border-bottom py-3">
+            {% if e.course.thumbnail %}<img src="{{ e.course.thumbnail.url }}" width="90" class="rounded-3" alt="">{% endif %}
+            <div class="flex-grow-1">
+              <div class="fw-semibold">{{ e.course.title }}</div>
+              <div class="progress progress-thin my-2" style="max-width:300px"><div class="progress-bar" style="width:{{ e.progress_percent }}%"></div></div>
+              <div class="small text-muted">{{ e.progress_percent }}% complete • {{ e.completed_lessons_count }}/{{ e.total_lessons }} lessons</div>
+            </div>
+            {% if e.last_lesson %}
+            <a href="{% url 'courses:watch' e.course.slug e.last_lesson.id %}" class="btn btn-sm btn-brand">Continue</a>
+            {% else %}
+            <a href="{% url 'courses:detail' e.course.slug %}" class="btn btn-sm btn-brand">Start</a>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="empty-state"><i class="bi bi-mortarboard"></i><p class="mt-2">You haven't started any course yet. <a href="{% url 'courses:list' %}">Explore courses</a>.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Certificates -->
+      <div class="col-lg-4">
+        <div class="card p-4">
+          <h5 class="fw-bold mb-3">Recent Certificates</h5>
+          {% for cert in certificates %}
+          <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+            <div><i class="bi bi-award-fill text-warning me-1"></i><span class="small">{{ cert.course.title|truncatechars:24 }}</span></div>
+            <a href="{% url 'certificates:download' cert.certificate_id %}" class="btn btn-sm btn-outline-brand"><i class="bi bi-download"></i></a>
+          </div>
+          {% empty %}
+          <p class="small text-muted mb-0">Complete a course to earn your first certificate.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

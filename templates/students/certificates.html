@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My Certificates{% endblock %}
+{% block content %}
+<section class="py-5"><div class="container">
+  <h2 class="fw-bold mb-4">My Certificates</h2>
+  <div class="row g-4">
+    {% for cert in certificates %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card p-4 text-center card-hover">
+        <i class="bi bi-award-fill text-warning" style="font-size:2.5rem"></i>
+        <h6 class="fw-bold mt-2">{{ cert.course.title }}</h6>
+        <p class="small text-muted mb-1">Issued {{ cert.issued_on|date:"M d, Y" }}</p>
+        <p class="small text-muted">ID: {{ cert.certificate_id }}</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="{% url 'certificates:download' cert.certificate_id %}" class="btn btn-sm btn-brand"><i class="bi bi-download me-1"></i>Download</a>
+          <a href="{% url 'certificates:verify' cert.certificate_id %}" class="btn btn-sm btn-outline-brand">Verify</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}<div class="col-12"><div class="empty-state"><i class="bi bi-award"></i><p class="mt-2">No certificates yet. Complete a course to earn one!</p></div></div>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

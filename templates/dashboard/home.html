@@ -1,0 +1,91 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block content %}
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+    <div class="stat-icon bg-brand-light text-brand"><i class="bi bi-people"></i></div>
+    <div><div class="stat-value">{{ total_students|intcomma }}</div><div class="stat-label">Total Students</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+    <div class="stat-icon" style="background:#dbeafe;color:#2563eb"><i class="bi bi-journal-richtext"></i></div>
+    <div><div class="stat-value">{{ total_courses|intcomma }}</div><div class="stat-label">Total Courses</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+    <div class="stat-icon" style="background:#dcfce7;color:#16a34a"><i class="bi bi-bag-check"></i></div>
+    <div><div class="stat-value">{{ total_orders|intcomma }}</div><div class="stat-label">Paid Orders</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+    <div class="stat-icon" style="background:#fef3c7;color:#d97706"><i class="bi bi-cash-stack"></i></div>
+    <div><div class="stat-value">৳{{ total_revenue|floatformat:0|intcomma }}</div><div class="stat-label">Total Revenue</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+    <div class="stat-icon" style="background:#e0e7ff;color:#4f46e5"><i class="bi bi-person-check"></i></div>
+    <div><div class="stat-value">{{ active_students|intcomma }}</div><div class="stat-label">Active Students</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card p-3 d-flex align-items-center gap-3">
+    <div class="stat-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="stat-value">{{ pending_payments|intcomma }}</div><div class="stat-label">Pending Payments</div></div></div></div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="card p-3"><h6 class="fw-bold mb-3">Monthly Revenue</h6><canvas id="revenueChart" height="110"></canvas></div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold mb-3">Course Sales</h6><canvas id="salesChart" height="180"></canvas></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-12"><div class="card p-3"><h6 class="fw-bold mb-3">Student Registrations</h6><canvas id="regChart" height="70"></canvas></div></div>
+</div>
+
+<!-- Recent activity -->
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3">
+    <h6 class="fw-bold mb-3">Recent Purchases</h6>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <tbody>
+      {% for o in recent_purchases %}
+        <tr><td><span class="avatar-circle me-2" style="width:30px;height:30px;font-size:.8rem">{{ o.student.display_name|slice:':1'|upper }}</span>{{ o.student.display_name }}</td>
+        <td class="small">{{ o.course.title|truncatechars:22 }}</td><td class="text-end fw-semibold">৳{{ o.total|floatformat:0|intcomma }}</td></tr>
+      {% empty %}<tr><td class="text-muted small py-3">No purchases yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div></div>
+  <div class="col-lg-6"><div class="card p-3">
+    <h6 class="fw-bold mb-3">Recent Enrollments</h6>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <tbody>
+      {% for e in recent_enrollments %}
+        <tr><td><span class="avatar-circle me-2" style="width:30px;height:30px;font-size:.8rem">{{ e.student.display_name|slice:':1'|upper }}</span>{{ e.student.display_name }}</td>
+        <td class="small">{{ e.course.title|truncatechars:22 }}</td><td class="text-end small text-muted">{{ e.created_at|date:"M d" }}</td></tr>
+      {% empty %}<tr><td class="text-muted small py-3">No enrollments yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const brand = '#4f46e5';
+new Chart(document.getElementById('revenueChart'), {
+  type: 'line',
+  data: { labels: {{ revenue_chart.labels|safe }},
+    datasets: [{ label: 'Revenue (৳)', data: {{ revenue_chart.data|safe }}, borderColor: brand,
+      backgroundColor: 'rgba(79,70,229,.1)', fill: true, tension: .35 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('salesChart'), {
+  type: 'doughnut',
+  data: { labels: {{ sales_chart.labels|safe }},
+    datasets: [{ data: {{ sales_chart.data|safe }},
+      backgroundColor: ['#4f46e5','#7c3aed','#2563eb','#16a34a','#d97706','#dc2626'] }] },
+  options: { plugins: { legend: { position: 'bottom', labels:{boxWidth:12,font:{size:10}} } } }
+});
+new Chart(document.getElementById('regChart'), {
+  type: 'bar',
+  data: { labels: {{ registration_chart.labels|safe }},
+    datasets: [{ label: 'Registrations', data: {{ registration_chart.data|safe }}, backgroundColor: brand, borderRadius: 6 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

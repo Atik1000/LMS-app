@@ -1,0 +1,77 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg sticky-top py-2">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+      {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}" height="30">
+      {% else %}<i class="bi bi-mortarboard-fill"></i>{% endif %}
+      {{ site.site_name }}
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto ms-lg-4">
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'courses:list' %}">Courses</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:about' %}">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:contact' %}">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:faq' %}">FAQ</a></li>
+      </ul>
+
+      <form class="d-flex me-lg-3 my-2 my-lg-0" action="{% url 'core:search' %}" method="get" role="search">
+        <div class="input-group input-group-sm">
+          <input class="form-control" type="search" name="q" placeholder="Search courses…" value="{{ request.GET.q }}">
+          <button class="btn btn-outline-brand" type="submit"><i class="bi bi-search"></i></button>
+        </div>
+      </form>
+
+      <ul class="navbar-nav align-items-lg-center">
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link position-relative" href="#" data-bs-toggle="dropdown">
+              <i class="bi bi-bell fs-5"></i>
+              {% if unread_notification_count %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notification_count }}</span>
+              {% endif %}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width:300px">
+              <li class="dropdown-header">Notifications</li>
+              {% for n in unread_notifications %}
+              <li><a class="dropdown-item text-wrap small" href="{% url 'notifications:list' %}">
+                <strong>{{ n.title }}</strong><br><span class="text-muted">{{ n.message|truncatechars:60 }}</span></a></li>
+              {% empty %}
+              <li><span class="dropdown-item text-muted small">No new notifications</span></li>
+              {% endfor %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-center small" href="{% url 'notifications:list' %}">View all</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <span class="avatar-circle">{{ user.display_name|slice:":1"|upper }}</span>
+              <span class="d-none d-lg-inline">{{ user.display_name }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              {% if user.can_access_dashboard %}
+              <li><a class="dropdown-item" href="{% url 'dashboard:home' %}"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>
+              {% else %}
+              <li><a class="dropdown-item" href="{% url 'students:dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>My Dashboard</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{% url 'students:my_courses' %}"><i class="bi bi-collection-play me-2"></i>My Courses</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form action="{% url 'accounts:logout' %}" method="post" class="d-inline">{% csrf_token %}
+                  <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Login</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-brand btn-sm px-3" href="{% url 'accounts:register' %}">Get Started</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

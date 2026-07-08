@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}All Courses — {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 mb-4">
+        <h2 class="fw-bold">Explore Courses</h2>
+        <p class="text-muted">{{ paginator.count }} course{{ paginator.count|pluralize }} available</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <!-- Filters -->
+      <div class="col-lg-3">
+        <form method="get" class="card p-3">
+          <input type="hidden" name="q" value="{{ query }}">
+          <label class="form-label fw-semibold small">Category</label>
+          <select name="category" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+            <option value="">All categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if current_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <label class="form-label fw-semibold small">Level</label>
+          <select name="level" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+            <option value="">All levels</option>
+            <option value="beginner" {% if current_level == 'beginner' %}selected{% endif %}>Beginner</option>
+            <option value="intermediate" {% if current_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+            <option value="advanced" {% if current_level == 'advanced' %}selected{% endif %}>Advanced</option>
+          </select>
+          <label class="form-label fw-semibold small">Sort by</label>
+          <select name="sort" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Most popular</option>
+            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+          <a href="{% url 'courses:list' %}" class="btn btn-sm btn-outline-secondary">Reset filters</a>
+        </form>
+      </div>
+      <!-- Grid -->
+      <div class="col-lg-9">
+        <div class="row g-4">
+          {% for course in courses %}
+          <div class="col-md-6 col-xl-4">{% include "partials/course_card.html" %}</div>
+          {% empty %}
+          <div class="col-12"><div class="empty-state"><i class="bi bi-search"></i><p class="mt-2">No courses match your filters.</p></div></div>
+          {% endfor %}
+        </div>
+        {% include "partials/pagination.html" %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

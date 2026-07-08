@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Payments{% endblock %}
+{% block heading %}Payment Verification{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if current_status == 'pending' %}active{% endif %}" href="?status=pending">Pending</a></li>
+  <li class="nav-item"><a class="nav-link {% if current_status == 'approved' %}active{% endif %}" href="?status=approved">Approved</a></li>
+  <li class="nav-item"><a class="nav-link {% if current_status == 'rejected' %}active{% endif %}" href="?status=rejected">Rejected</a></li>
+</ul>
+
+<div class="row g-3">
+  {% for p in payments %}
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ p.order.course.title|truncatechars:34 }}</div>
+          <div class="small text-muted">{{ p.order.student.display_name }} • {{ p.order.order_number }}</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold">৳{{ p.amount|floatformat:0|intcomma }}</div>
+          <span class="badge text-capitalize {% if p.status == 'approved' %}bg-success{% elif p.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ p.status }}</span>
+        </div>
+      </div>
+      <hr class="my-2">
+      <div class="row small">
+        <div class="col-6"><span class="text-muted">Method:</span> <span class="text-capitalize">{{ p.gateway }}</span></div>
+        <div class="col-6"><span class="text-muted">Number:</span> {{ p.payment_number|default:"—" }}</div>
+        <div class="col-12 mt-1"><span class="text-muted">Txn ID:</span> <strong>{{ p.transaction_id|default:"—" }}</strong></div>
+        <div class="col-12 mt-1"><span class="text-muted">Submitted:</span> {{ p.created_at|date:"M d, Y H:i" }}</div>
+      </div>
+      {% if p.screenshot %}<a href="{{ p.screenshot.url }}" target="_blank" class="btn btn-sm btn-light mt-2"><i class="bi bi-image me-1"></i>View screenshot</a>{% endif %}
+
+      {% if p.status == 'pending' %}
+      <div class="d-flex gap-2 mt-3">
+        <form method="post" action="{% url 'dashboard:payment_approve' p.pk %}" class="flex-grow-1">{% csrf_token %}
+          <button class="btn btn-success btn-sm w-100"><i class="bi bi-check-lg me-1"></i>Approve & Enroll</button></form>
+        <button class="btn btn-outline-danger btn-sm" data-bs-toggle="collapse" data-bs-target="#reject{{ p.pk }}"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="collapse mt-2" id="reject{{ p.pk }}">
+        <form method="post" action="{% url 'dashboard:payment_reject' p.pk %}">{% csrf_token %}
+          <div class="input-group input-group-sm">
+            <input type="text" name="note" class="form-control" placeholder="Reason (optional)">
+            <button class="btn btn-danger">Reject</button>
+          </div>
+        </form>
+      </div>
+      {% elif p.admin_note %}<div class="small text-muted mt-2"><i class="bi bi-chat-left-text me-1"></i>{{ p.admin_note }}</div>{% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="empty-state"><i class="bi bi-inbox"></i><p class="mt-2">No {{ current_status }} payments.</p></div></div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}
