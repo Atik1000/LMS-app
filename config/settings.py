@@ -46,6 +46,7 @@ LOCAL_APPS = [
     "apps.students",
     "apps.certificates",
     "apps.notifications",
+    "apps.live",
     "apps.dashboard",
 ]
 

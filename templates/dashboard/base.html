@@ -23,6 +23,7 @@
       <div class="nav-section">Content</div>
       <a class="nav-link {% if 'course' in u %}active{% endif %}" href="{% url 'dashboard:courses' %}"><i class="bi bi-journal-richtext"></i>Courses</a>
       <a class="nav-link {% if 'categor' in u %}active{% endif %}" href="{% url 'dashboard:categories' %}"><i class="bi bi-tags"></i>Categories</a>
+      <a class="nav-link {% if 'live' in request.path %}active{% endif %}" href="{% url 'live:manage' %}"><i class="bi bi-camera-video"></i>Live Classes</a>
       <a class="nav-link {% if 'review' in u %}active{% endif %}" href="{% url 'dashboard:reviews' %}"><i class="bi bi-star"></i>Reviews</a>
 
       <div class="nav-section">Sales</div>

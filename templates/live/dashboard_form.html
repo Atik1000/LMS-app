@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Schedule Live Class{% endblock %}
+{% block heading %}{% if object %}Edit{% else %}Schedule{% endif %} Live Class{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card p-4">
+  <div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i>
+    Leave <strong>Meeting link</strong> empty and a Google Meet link is generated automatically.
+    All actively-enrolled students of the selected course get an instant notification + email.</div>
+  <form method="post">{% csrf_token %}{{ form|crispy }}
+    <div class="d-flex gap-2 mt-2"><button class="btn btn-brand"><i class="bi bi-camera-video me-1"></i>Save & Notify Students</button>
+      <a href="{% url 'live:manage' %}" class="btn btn-outline-secondary">Cancel</a></div></form>
+</div></div></div>
+{% endblock %}

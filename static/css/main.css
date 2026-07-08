@@ -56,8 +56,46 @@ a { text-decoration: none; }
 .badge-soft { background: var(--brand-light); color: var(--brand); font-weight: 600; }
 
 /* Navbar ------------------------------------------------------------------*/
-.navbar-brand { font-weight: 800; letter-spacing: -.02em; color: var(--brand) !important; }
-.navbar { background: #fff; border-bottom: 1px solid var(--line); }
+.site-navbar {
+  background: rgba(255, 255, 255, .85);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+}
+.navbar-brand { font-weight: 800; letter-spacing: -.02em; color: var(--brand) !important; font-size: 1.25rem; }
+.navbar-brand i { font-size: 1.35rem; }
+
+.site-navbar .nav-link {
+  color: #374151; font-weight: 500; font-size: .95rem; padding: .5rem .9rem;
+  border-radius: 10px; position: relative; transition: color .15s ease, background .15s ease;
+}
+.site-navbar .nav-link:hover { color: var(--brand); background: var(--brand-light); }
+.site-navbar .nav-link.active { color: var(--brand); font-weight: 600; }
+.site-navbar .nav-link.active::after {
+  content: ""; position: absolute; left: .9rem; right: .9rem; bottom: 2px; height: 2px;
+  background: var(--brand); border-radius: 2px;
+}
+.site-navbar .nav-icon { font-size: 1.15rem; color: #6b7280; }
+.site-navbar .nav-icon:hover { color: var(--brand); background: transparent; }
+
+/* Search pill */
+.nav-search {
+  display: flex; align-items: center; gap: .5rem; background: #f3f4f6;
+  border: 1px solid transparent; border-radius: 999px; padding: .4rem .95rem;
+  min-width: 240px; transition: background .15s ease, border-color .15s ease;
+}
+.nav-search:focus-within { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+.nav-search i { color: var(--muted); font-size: .95rem; }
+.nav-search input { border: 0; background: transparent; outline: none; width: 100%; font-size: .9rem; }
+.navbar-toggler:focus { box-shadow: none; }
+
+.dropdown-item { border-radius: 8px; padding: .5rem .75rem; }
+.dropdown-menu { padding: .5rem; border-radius: 14px; }
+@media (max-width: 991.98px) {
+  .nav-search { min-width: 100%; margin-top: .5rem; }
+  .site-navbar .nav-link.active::after { display: none; }
+}
 
 /* Hero --------------------------------------------------------------------*/
 .hero {

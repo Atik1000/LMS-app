@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Live Classes{% endblock %}
+{% block heading %}Live Classes{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-muted mb-0 small">Schedule a Google Meet session — enrolled students are auto-notified.</p>
+  <a href="{% url 'live:create' %}" class="btn btn-brand btn-sm"><i class="bi bi-camera-video me-1"></i>Schedule Live Class</a>
+</div>
+
+<h6 class="fw-bold text-muted text-uppercase small mt-4 mb-2">Upcoming</h6>
+<div class="row g-3">
+  {% for lc in upcoming %}
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between">
+        <div>
+          <div class="fw-bold">{{ lc.title }}</div>
+          <div class="small text-muted">{{ lc.course.title }}</div>
+        </div>
+        <span class="badge {% if lc.status == 'live' %}bg-danger{% else %}badge-soft{% endif %} align-self-start text-capitalize">
+          {% if lc.status == 'live' %}● Live{% else %}{{ lc.get_status_display }}{% endif %}</span>
+      </div>
+      <div class="small text-muted mt-2">
+        <i class="bi bi-calendar-event me-1"></i>{{ lc.scheduled_at|date:"D, M d Y · g:i A" }}
+        <span class="ms-2"><i class="bi bi-clock me-1"></i>{{ lc.duration_minutes }} min</span>
+      </div>
+      <div class="small mt-1"><i class="bi bi-camera-video me-1 text-brand"></i>
+        <a href="{{ lc.meeting_link }}" target="_blank">{{ lc.meeting_link }}</a></div>
+      <div class="d-flex gap-2 mt-3">
+        <a href="{% url 'live:start' lc.pk %}" class="btn btn-danger btn-sm"><i class="bi bi-broadcast me-1"></i>Start & Notify</a>
+        <a href="{% url 'live:edit' lc.pk %}" class="btn btn-light btn-sm"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'live:cancel' lc.pk %}" class="btn btn-light btn-sm text-danger" onclick="return confirm('Cancel this class and notify students?')"><i class="bi bi-x-circle"></i></a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="empty-state"><i class="bi bi-camera-video-off"></i><p class="mt-2">No upcoming live classes. <a href="{% url 'live:create' %}">Schedule one</a>.</p></div></div>
+  {% endfor %}
+</div>
+
+{% if past %}
+<h6 class="fw-bold text-muted text-uppercase small mt-4 mb-2">Past</h6>
+<div class="card p-0"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead class="table-light"><tr><th class="ps-3">Title</th><th>Course</th><th>Date</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for lc in past %}
+  <tr><td class="ps-3 small">{{ lc.title }}</td><td class="small">{{ lc.course.title|truncatechars:26 }}</td>
+    <td class="small text-muted">{{ lc.scheduled_at|date:"M d, Y" }}</td>
+    <td><span class="badge bg-secondary text-capitalize">{{ lc.get_status_display }}</span></td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endif %}
+{% endblock %}

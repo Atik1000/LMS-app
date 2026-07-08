@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My Live Classes{% endblock %}
+{% block content %}
+<section class="py-5"><div class="container">
+  <h2 class="fw-bold mb-1">My Live Classes</h2>
+  <p class="text-muted mb-4">Live sessions for the courses you're enrolled in.</p>
+  <div class="row g-4">
+    {% for lc in classes %}
+    <div class="col-lg-6">
+      <div class="card card-hover p-4 h-100">
+        <div class="d-flex justify-content-between">
+          <span class="badge {% if lc.status == 'live' %}bg-danger{% else %}badge-soft{% endif %} text-capitalize">
+            {% if lc.status == 'live' %}● Live Now{% else %}{{ lc.get_status_display }}{% endif %}</span>
+          <span class="small text-muted"><i class="bi bi-camera-video me-1"></i>{{ lc.get_provider_display }}</span>
+        </div>
+        <h5 class="fw-bold mt-2 mb-1">{{ lc.title }}</h5>
+        <div class="small text-muted">{{ lc.course.title }} · {{ lc.instructor.display_name }}</div>
+        <div class="small text-muted mt-2"><i class="bi bi-calendar-event me-1"></i>{{ lc.scheduled_at|date:"D, M d Y · g:i A" }}
+          <span class="ms-2"><i class="bi bi-clock me-1"></i>{{ lc.duration_minutes }} min</span></div>
+        {% if lc.description %}<p class="small text-muted mt-2 mb-0">{{ lc.description|truncatechars:120 }}</p>{% endif %}
+        <div class="mt-3">
+          {% if lc.is_joinable or lc.status == 'live' %}
+            <a href="{% url 'live:join' lc.pk %}" class="btn btn-danger w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Join Now</a>
+          {% elif lc.is_past %}
+            <button class="btn btn-light w-100" disabled>Session ended</button>
+          {% else %}
+            <a href="{% url 'live:join' lc.pk %}" class="btn btn-outline-brand w-100"><i class="bi bi-calendar-check me-1"></i>View Details</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="empty-state"><i class="bi bi-camera-video-off"></i><p class="mt-2">No live classes scheduled for your courses yet.</p></div></div>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+</div></section>
+{% endblock %}
